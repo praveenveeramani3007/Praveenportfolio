@@ -1,271 +1,301 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import {
+  Home,
+  User,
+  Cpu,
+  FolderGit2,
+  GraduationCap,
+  FileText,
+  Mail,
+  Search,
+  Sun,
+  Moon,
+  Menu,
+  X,
+  ArrowUpRight,
+  CheckCircle2,
+  Sparkles,
+} from 'lucide-react';
+import SpatialCanvas from './SpatialCanvas';
+import CommandPalette from './CommandPalette';
+import { PROFILE } from '../data/portfolioData';
+
+const NAV_ITEMS = [
+  { path: '/', label: 'Overview', icon: Home },
+  { path: '/about', label: 'About', icon: User },
+  { path: '/skills', label: 'Skills', icon: Cpu },
+  { path: '/projects', label: 'Projects', icon: FolderGit2 },
+  { path: '/education', label: 'Education', icon: GraduationCap },
+  { path: '/resume', label: 'Resume', icon: FileText },
+  { path: '/contact', label: 'Contact', icon: Mail },
+];
 
 const Layout = () => {
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [backendStatus, setBackendStatus] = useState('Checking API...');
-    const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
+  const [backendStatus, setBackendStatus] = useState('Checking API...');
+  const [toast, setToast] = useState('');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('apple_portfolio_theme') || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
 
-    // Check Backend Connection
-    useEffect(() => {
-        fetch('http://localhost:5000/api/test')
-            .then(res => {
-                if (!res.ok) throw new Error('Network response was not ok');
-                return res.json();
-            })
-            .then(data => setBackendStatus('Connected to Backend \u2713'))
-            .catch(err => setBackendStatus('Backend Disconnected \u2717'));
-    }, []);
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
-    // Toggle Mobile Menu
-    const toggleMenu = () => {
-        setIsMenuOpen(!isMenuOpen);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('apple_portfolio_theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3200);
+  }, []);
+
+  // Backend API Health Check (preserved)
+  useEffect(() => {
+    fetch('http://localhost:5000/api/test')
+      .then((res) => {
+        if (!res.ok) throw new Error('Network response was not ok');
+        return res.json();
+      })
+      .then(() => setBackendStatus('API Online'))
+      .catch(() => setBackendStatus('Static Edge Mode'));
+  }, []);
+
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 28);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Global Cmd+K / Ctrl+K Spotlight shortcut
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSpotlightOpen((prev) => !prev);
+      }
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
-    // Close menu on route change
-    useEffect(() => {
-        setIsMenuOpen(false);
-    }, [location]);
+  const isActive = (path) => {
+    if (path === '/' && location.pathname === '/') return true;
+    if (path !== '/' && location.pathname.startsWith(path)) return true;
+    return false;
+  };
 
-    // Scroll Effect
-    useEffect(() => {
-        const handleScroll = () => {
-            if (window.scrollY > 50) {
-                setIsScrolled(true);
-            } else {
-                setIsScrolled(false);
-            }
-        };
+  return (
+    <>
+      {/* Real-time Three.js Spatial Background */}
+      <SpatialCanvas theme={theme} isHome={isHome} />
+      <div className="spatial-vignette" aria-hidden="true" />
 
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+      <div className="app-shell">
+        {/* Top Apple Menu Bar Pill */}
+        <header className="apple-topbar-wrap">
+          <nav className={`apple-topbar ${isScrolled ? 'scrolled' : ''}`} aria-label="Primary">
+            <Link to="/" className="apple-brand">
+              <span className="brand-orb">
+                <Sparkles size={15} />
+              </span>
+              <span>{PROFILE.name}</span>
+            </Link>
 
-    // 3D Canvas Background Logic
-    useEffect(() => {
-        const canvas = document.getElementById('bg-canvas');
-        if (!canvas) return;
+            <div className="apple-nav-links">
+              {NAV_ITEMS.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`apple-nav-link ${isActive(item.path) ? 'active' : ''}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
 
-        const ctx = canvas.getContext('2d');
-        let width, height;
-        let particles = [];
-        let animationFrameId;
+            <div className="topbar-actions">
+              <button
+                type="button"
+                className="spotlight-trigger"
+                onClick={() => setIsSpotlightOpen(true)}
+                aria-label="Open Spotlight Command Palette"
+              >
+                <Search size={14} />
+                <span className="spotlight-label">Spotlight</span>
+                <span className="kbd-chip">⌘K</span>
+              </button>
 
-        // Configuration
-        const particleCount = 60;
-        const connectionDistance = 150;
-        const mouseParams = { x: null, y: null, radius: 200 };
+              <button
+                type="button"
+                className="icon-pill-btn"
+                onClick={toggleTheme}
+                aria-label="Toggle Apple Theme"
+                title={theme === 'dark' ? 'Switch to Studio Silver' : 'Switch to Titanium Dark'}
+              >
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
 
-        const resize = () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            // Re-init particles on resize to avoid stretching
-            initParticles();
-        };
+              <Link to="/contact" className="apple-cta-pill">
+                <span>Hire Me</span>
+                <ArrowUpRight size={15} />
+              </Link>
 
-        class Particle {
-            constructor() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 1.5;
-                this.vy = (Math.random() - 0.5) * 1.5;
-                this.size = Math.random() * 2 + 1;
-                this.color = '#14B8A6';
-            }
+              <button
+                type="button"
+                className="icon-pill-btn mobile-menu-btn"
+                onClick={() => setIsMenuOpen((prev) => !prev)}
+                aria-label="Toggle Menu"
+              >
+                {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </nav>
+        </header>
 
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
+        {/* Mobile Glass Sheet */}
+        {isMenuOpen && (
+          <div className="mobile-glass-drawer">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`mobile-drawer-link ${isActive(item.path) ? 'active' : ''}`}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <Icon size={17} />
+                    {item.label}
+                  </span>
+                  <ArrowUpRight size={15} opacity={0.6} />
+                </Link>
+              );
+            })}
+          </div>
+        )}
 
-                // Bounce off edges
-                if (this.x < 0 || this.x > width) this.vx *= -1;
-                if (this.y < 0 || this.y > height) this.vy *= -1;
+        {/* Active Page */}
+        <main style={{ flex: 1 }}>
+          <Outlet />
+        </main>
 
-                // Mouse Interaction
-                if (mouseParams.x != null) {
-                    let dx = mouseParams.x - this.x;
-                    let dy = mouseParams.y - this.y;
-                    let distance = Math.sqrt(dx * dx + dy * dy);
+        {/* Minimal Enterprise Apple Footer */}
+        <footer className="apple-footer">
+          <div className="apple-footer-inner">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                © {new Date().getFullYear()} {PROFILE.name}
+              </span>
+              <span>·</span>
+              <span>Full Stack & AI Systems Portfolio</span>
+            </div>
 
-                    if (distance < mouseParams.radius) {
-                        const forceDirectionX = dx / distance;
-                        const forceDirectionY = dy / distance;
-                        const force = (mouseParams.radius - distance) / mouseParams.radius;
-                        const directionX = forceDirectionX * force * this.size * 0.5;
-                        const directionY = forceDirectionY * force * this.size * 0.5;
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <div className="status-island">
+                <span
+                  className="live-dot"
+                  style={{
+                    background: backendStatus === 'API Online' ? 'var(--accent-green)' : 'var(--accent-cyan)',
+                  }}
+                />
+                <span>{backendStatus}</span>
+              </div>
+              <a
+                href={PROFILE.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="apple-nav-link"
+              >
+                GitHub
+              </a>
+              <a
+                href={PROFILE.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="apple-nav-link"
+              >
+                LinkedIn
+              </a>
+              <a href={PROFILE.socials.email} className="apple-nav-link">
+                Email
+              </a>
+            </div>
+          </div>
+        </footer>
 
-                        this.x -= directionX;
-                        this.y -= directionY;
-                    }
-                }
-            }
+        {/* Floating macOS Dock */}
+        <div className="macos-dock-wrap">
+          <nav className="macos-dock" aria-label="Quick Dock">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`dock-item ${active ? 'active' : ''}`}
+                  aria-label={item.label}
+                >
+                  <span className="dock-tooltip">{item.label}</span>
+                  <Icon size={18} />
+                </Link>
+              );
+            })}
+            <span className="dock-divider" />
+            <button
+              type="button"
+              className="dock-item"
+              onClick={() => setIsSpotlightOpen(true)}
+              aria-label="Spotlight"
+            >
+              <span className="dock-tooltip">Spotlight (⌘K)</span>
+              <Search size={18} />
+            </button>
+          </nav>
+        </div>
 
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.fill();
-            }
-        }
+        {/* Spotlight Command Palette */}
+        <CommandPalette
+          isOpen={isSpotlightOpen}
+          onClose={() => setIsSpotlightOpen(false)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onNotify={showToast}
+        />
 
-        const initParticles = () => {
-            particles = [];
-            for (let i = 0; i < particleCount; i++) {
-                particles.push(new Particle());
-            }
-        };
-
-        const animate = () => {
-            ctx.clearRect(0, 0, width, height);
-
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-
-                for (let j = i; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < connectionDistance) {
-                        ctx.beginPath();
-                        ctx.strokeStyle = `rgba(20, 184, 166, ${1 - distance / connectionDistance})`;
-                        ctx.lineWidth = 1;
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            animationFrameId = requestAnimationFrame(animate);
-        };
-
-        const handleMouseMove = (e) => {
-            mouseParams.x = e.x;
-            mouseParams.y = e.y;
-        };
-
-        const handleMouseOut = () => {
-            mouseParams.x = undefined;
-            mouseParams.y = undefined;
-        };
-
-        window.addEventListener('resize', resize);
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseout', handleMouseOut);
-
-        // Start
-        resize();
-        initParticles();
-        animate();
-
-        return () => {
-            window.removeEventListener('resize', resize);
-            window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('mouseout', handleMouseOut);
-            cancelAnimationFrame(animationFrameId);
-        };
-    }, []);
-
-    // Helper to determine active link
-    const isActive = (path) => {
-        if (path === '/' && location.pathname === '/') return 'active';
-        if (path !== '/' && location.pathname.startsWith(path)) return 'active';
-        return '';
-    };
-
-    return (
-        <>
-            {/* 3D Canvas Background */}
-            <canvas id="bg-canvas"></canvas>
-
-            {/* Overlay Gradient */}
-            <div className="main-overlay"></div>
-
-            {/* Navigation */}
-            <nav className={`navbar modern-nav ${isScrolled ? 'scrolled' : ''}`}>
-                <div className="nav-container">
-                    <Link to="/" className="nav-logo">
-                        <i className="fas fa-code brand-icon"></i>
-                        <span>PRAVEEN</span>
-                    </Link>
-
-                    <ul
-                        className="nav-menu"
-                        id="nav-menu"
-                        style={{
-                            display: window.innerWidth <= 900 ? (isMenuOpen ? 'flex' : 'none') : 'flex',
-                            flexDirection: window.innerWidth <= 900 ? 'column' : 'row',
-                            position: window.innerWidth <= 900 ? 'absolute' : 'static',
-                            top: window.innerWidth <= 900 ? '80px' : 'auto',
-                            left: window.innerWidth <= 900 ? '0' : 'auto',
-                            width: window.innerWidth <= 900 ? '100%' : 'auto',
-                            background: window.innerWidth <= 900 ? '#0A0E1A' : 'transparent',
-                            padding: window.innerWidth <= 900 ? '20px' : '0'
-                        }}
-                    >
-                        <li className="nav-item">
-                            <Link to="/" className={`nav-link ${isActive('/')}`}>Home</Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link to="/about" className={`nav-link ${isActive('/about')}`}>About</Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link to="/skills" className={`nav-link ${isActive('/skills')}`}>Skills</Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link to="/projects" className={`nav-link ${isActive('/projects')}`}>Projects</Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link to="/education" className={`nav-link ${isActive('/education')}`}>Education</Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link to="/resume" className={`nav-link ${isActive('/resume')}`}>Resume</Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link to="/contact" className={`nav-link ${isActive('/contact')}`}>Contact</Link>
-                        </li>
-                        <li className="nav-item action-item">
-                            <Link to="/contact" className="nav-btn">Hire Me</Link>
-                        </li>
-                    </ul>
-
-                    <div className="hamburger" id="hamburger" onClick={toggleMenu}>
-                        <span className="bar"></span>
-                        <span className="bar"></span>
-                        <span className="bar"></span>
-                    </div>
-                </div>
-            </nav>
-
-            {/* Main Content */}
-            <Outlet />
-
-            {/* Footer */}
-            <footer className="footer-minimal">
-                <div className="footer-socials">
-                    <a href="https://github.com/praveenveeramani3007" target="_blank" rel="noopener noreferrer" className="footer-social-link">
-                        <i className="fab fa-github"></i>
-                    </a>
-                    <a href="https://www.linkedin.com/in/praveenveeramani902770329/" target="_blank" rel="noopener noreferrer" className="footer-social-link">
-                        <i className="fab fa-linkedin-in"></i>
-                    </a>
-                    <a href="https://www.instagram.com/praveen_official397/" target="_blank" rel="noopener noreferrer" className="footer-social-link">
-                        <i className="fab fa-instagram"></i>
-                    </a>
-                    <a href="mailto:praveenveeramani3007@gmail.com" className="footer-social-link">
-                        <i className="fas fa-envelope"></i>
-                    </a>
-                </div>
-                <p style={{ fontSize: '0.85rem', color: backendStatus.includes('Connected') ? '#10B981' : '#EF4444', marginBottom: '8px' }}>
-                    {backendStatus}
-                </p>
-                <p>© 2025 Praveen V. Built with <i className="fas fa-heart" style={{ color: '#14B8A6' }}></i> and Code.</p>
-            </footer>
-        </>
-    );
+        {/* Global Apple Toast */}
+        {toast && (
+          <div className="apple-toast">
+            <CheckCircle2 size={18} color="var(--accent-green)" />
+            <span>{toast}</span>
+          </div>
+        )}
+      </div>
+    </>
+  );
 };
 
 export default Layout;

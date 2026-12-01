@@ -1,98 +1,111 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { ArrowUpRight, ExternalLink, Code2 } from 'lucide-react';
+import SpatialCard3D from '../components/SpatialCard3D';
+import ProjectMockup from '../components/ProjectMockup';
+import ProjectModal from '../components/ProjectModal';
+import { PROJECTS } from '../data/portfolioData';
 
-import portfolioImg from '../assets/portfolio_section.png';
+const CATEGORIES = ['All', 'AI / ML', 'Cloud & Security', 'Full Stack'];
 
 const Projects = () => {
-    const [repos, setRepos] = useState([]);
+  const [filter, setFilter] = useState('All');
+  const [selectedProject, setSelectedProject] = useState(null);
 
-    // Optional: Fetch repos from GitHub API or use a static list if preferred.
-    // For now, I'll use the static content logic from the original HTML but adapted for React list.
-    // Ideally, we could fetch from "repos.json" if that file contained valid data.
+  const filtered =
+    filter === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
-    const projects = [
-        {
-            title: "Multimodel Deepfake Detection",
-            description: "Advanced deepfake detection using multi-modal analysis (Audio/Video) to ensure authentic media verification.",
-            tags: ["Python", "Deep Learning", "ML"],
-            // Dark theme, Cyberpunk text
-            image: "https://placehold.co/600x400/1a1a1a/00ffff?text=Deepfake+Detection&font=roboto",
-            link: "https://github.com/praveenveeramani3007/multimodeldeepfakedetection",
-            liveLink: "https://praveenveeramani3007.github.io/MultimodelDeepfakeDetection2/"
-        },
-        {
-            title: "Privacy Protection Cloud",
-            description: "Secure cloud storage solution with advanced encryption, privacy protection, and content regulation.",
-            tags: ["PHP", "MySQL", "Encryption"],
-            // Use existing asset
-            image: portfolioImg,
-            link: "https://github.com/praveenveeramani3007/prrojectp1"
-        },
-        {
-            title: "Stock Predictor Pro",
-            description: "Machine Learning powered application for predicting stock market trends with high precision analytics. Includes Flask backend and React frontend.",
-            tags: ["Python", "Flask", "React", "Scikit-learn"],
-            // Green (Finance) theme
-            image: "https://placehold.co/600x400/0f2e16/4caf50?text=Stock+Predictor&font=roboto",
-            link: "https://github.com/praveenveeramani3007/StockMarketPredictorPro"
-        },
-        {
-            title: "Personal Portfolio",
-            description: "A modern, responsive portfolio website featuring 3D animations and a sleek dark theme.",
-            tags: ["React", "Vite", "CSS3"],
-            // Purple/Pink (Creative) theme
-            image: "https://placehold.co/600x400/1e1e2e/bd93f9?text=Personal+Portfolio&font=roboto",
-            link: "https://github.com/praveenveeramani3007/Praveenportfolio",
-            liveLink: "https://praveenveeramani3007.github.io/Praveenportfolio/index.html#/"
-        }
-    ];
+  return (
+    <div className="page-shell">
+      <div className="section-header">
+        <span className="eyebrow-pill">Case Studies & Deployments</span>
+        <h1 className="section-title">Selected Projects.</h1>
+        <p className="section-subtitle">
+          Production-minded software spanning multi-modal deepfake forensics, encrypted cloud
+          storage, financial ML inference, and 3D spatial interfaces.
+        </p>
+      </div>
 
-    return (
-        <div className="page-container">
-            <div className="page-header">
-                <h1 className="page-title">My Projects</h1>
-                <p className="page-subtitle">A selection of my recent work and coding experiments.</p>
-            </div>
-
-            <div className="projects-grid">
-                {projects.map((project, index) => (
-                    <div className="glass-card project-card" key={index}>
-                        <img
-                            src={project.image}
-                            alt={project.title}
-                            className="project-img"
-                            onError={(e) => {
-                                e.target.src = 'https://via.placeholder.com/600x400/1a1a1a/cccccc?text=Project+Image';
-                            }}
-                        />
-                        <div className="project-content">
-                            <div className="project-title">
-                                {project.title}
-                                <a href={project.link} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                                    <i className="fas fa-external-link-alt"></i>
-                                </a>
-                            </div>
-                            <p className="project-desc">{project.description}</p>
-                            <div className="project-tags">
-                                {project.tags.map((tag, i) => (
-                                    <span className="tag" key={i}>{tag}</span>
-                                ))}
-                            </div>
-                            <div className="project-links">
-                                <a href={project.link} target="_blank" rel="noopener noreferrer" className="project-link">
-                                    View Code <i className="fas fa-arrow-right"></i>
-                                </a>
-                                {project.liveLink && (
-                                    <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="project-link" style={{ background: 'linear-gradient(135deg, #00c6ff, #0072ff)' }}>
-                                        Live Demo <i className="fas fa-external-link-alt"></i>
-                                    </a>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="filter-segmented" role="tablist" aria-label="Filter projects">
+          {CATEGORIES.map((cat) => (
+            <button
+              type="button"
+              key={cat}
+              className={`segment-btn ${filter === cat ? 'active' : ''}`}
+              onClick={() => setFilter(cat)}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
-    );
+      </div>
+
+      <div className="projects-bento-grid">
+        {filtered.map((project) => (
+          <SpatialCard3D key={project.id} className="project-showcase-card" maxTilt={5}>
+            <ProjectMockup project={project} />
+
+            <div className="project-meta-row">
+              <span className="project-cat-badge">
+                {project.category} · {project.year}
+              </span>
+              <span className="project-status-badge">{project.status}</span>
+            </div>
+
+            <div>
+              <h2 className="project-card-title">{project.title}</h2>
+              <p style={{ fontSize: '0.84rem', color: 'var(--accent-cyan)', marginTop: '4px', fontWeight: 500 }}>
+                {project.tagline}
+              </p>
+            </div>
+
+            <p className="project-card-desc">{project.description}</p>
+
+            <div className="tag-cluster">
+              {project.tags.map((tag) => (
+                <span className="apple-tag" key={tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <div className="project-action-bar">
+              <button
+                type="button"
+                className="project-link-btn primary"
+                onClick={() => setSelectedProject(project)}
+              >
+                Inspect Architecture <ArrowUpRight size={15} />
+              </button>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-link-btn"
+                >
+                  <Code2 size={14} /> Source
+                </a>
+                {project.liveLink && (
+                  <a
+                    href={project.liveLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-link-btn"
+                  >
+                    Live <ExternalLink size={14} />
+                  </a>
+                )}
+              </div>
+            </div>
+          </SpatialCard3D>
+        ))}
+      </div>
+
+      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+    </div>
+  );
 };
 
 export default Projects;

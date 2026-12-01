@@ -6,6 +6,15 @@ export default defineConfig(({ command }) => {
   const config = {
     plugins: [react()],
     base: '/',
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'three-vendor': ['three'],
+          },
+        },
+      },
+    },
   }
 
   if (command !== 'serve') {
