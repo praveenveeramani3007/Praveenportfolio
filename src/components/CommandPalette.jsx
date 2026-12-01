@@ -24,13 +24,13 @@ const CommandPalette = ({ isOpen, onClose, theme, onToggleTheme, onNotify }) => 
 
   const commands = useMemo(() => {
     const navCommands = [
-      { id: 'nav-home', section: 'Navigation', label: 'Overview / Home', sub: 'Spatial 3D Keynote Stage', icon: Home, action: () => navigate('/') },
-      { id: 'nav-about', section: 'Navigation', label: 'About Praveen', sub: 'Engineering philosophy & background', icon: User, action: () => navigate('/about') },
-      { id: 'nav-skills', section: 'Navigation', label: 'Skills & Stack', sub: 'Frontend, Backend, AI/ML & DevOps', icon: Cpu, action: () => navigate('/skills') },
-      { id: 'nav-projects', section: 'Navigation', label: 'Projects Showcase', sub: 'Case studies & live deployments', icon: FolderGit2, action: () => navigate('/projects') },
-      { id: 'nav-edu', section: 'Navigation', label: 'Education Timeline', sub: 'MCA 8.43 CGPA · BCA 7.9 CGPA', icon: GraduationCap, action: () => navigate('/education') },
+      { id: 'nav-home', section: 'Navigation', label: 'Overview / Home', sub: 'Portfolio home & experience', icon: Home, action: () => navigate('/') },
+      { id: 'nav-about', section: 'Navigation', label: 'About Praveen', sub: 'MCA Graduate & Pentagon Innovations intern', icon: User, action: () => navigate('/about') },
+      { id: 'nav-skills', section: 'Navigation', label: 'Skills & Stack', sub: 'React, Java, Python, Node.js, MySQL', icon: Cpu, action: () => navigate('/skills') },
+      { id: 'nav-projects', section: 'Navigation', label: 'Projects Showcase', sub: 'Case studies & live demos', icon: FolderGit2, action: () => navigate('/projects') },
+      { id: 'nav-edu', section: 'Navigation', label: 'Education', sub: 'MCA Graduate 8.43 CGPA · BCA 7.90 CGPA', icon: GraduationCap, action: () => navigate('/education') },
       { id: 'nav-resume', section: 'Navigation', label: 'Resume Preview', sub: 'View or download PDF', icon: FileText, action: () => navigate('/resume') },
-      { id: 'nav-contact', section: 'Navigation', label: 'Contact & Hire', sub: 'Send direct inquiry', icon: Mail, action: () => navigate('/contact') },
+      { id: 'nav-contact', section: 'Navigation', label: 'Contact & Hire', sub: 'Send direct message', icon: Mail, action: () => navigate('/contact') },
     ];
 
     const projectCommands = PROJECTS.map((p) => ({
@@ -57,8 +57,8 @@ const CommandPalette = ({ isOpen, onClose, theme, onToggleTheme, onNotify }) => 
       {
         id: 'act-theme',
         section: 'Quick Actions',
-        label: theme === 'dark' ? 'Switch to Studio Silver (Light)' : 'Switch to Titanium Dark',
-        sub: 'Toggle Apple appearance mode',
+        label: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+        sub: 'Toggle appearance theme',
         icon: theme === 'dark' ? Sun : Moon,
         action: () => onToggleTheme(),
       },
@@ -139,7 +139,7 @@ const CommandPalette = ({ isOpen, onClose, theme, onToggleTheme, onNotify }) => 
             autoFocus
             type="text"
             className="spotlight-input"
-            placeholder="Search pages, projects, skills, or quick actions..."
+            placeholder="Search pages, projects, skills, or actions..."
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -152,7 +152,7 @@ const CommandPalette = ({ isOpen, onClose, theme, onToggleTheme, onNotify }) => 
         <div className="spotlight-list">
           {commands.length === 0 ? (
             <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
-              No matching commands for “{query}”
+              No matching results for “{query}”
             </div>
           ) : (
             Object.entries(grouped).map(([section, items]) => (
@@ -191,7 +191,7 @@ const CommandPalette = ({ isOpen, onClose, theme, onToggleTheme, onNotify }) => 
         </div>
 
         <div className="spotlight-footer">
-          <span>Spotlight Navigation · Praveen V</span>
+          <span>Quick Search · Praveen V</span>
           <span>↑↓ Navigate · ↵ Select</span>
         </div>
       </div>

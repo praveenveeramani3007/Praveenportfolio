@@ -10,8 +10,8 @@ const Education = () => {
         <span className="eyebrow-pill">Academic Foundation</span>
         <h1 className="section-title">Education.</h1>
         <p className="section-subtitle">
-          Structured computer science training from foundational programming through postgraduate
-          software systems.
+          Completed computer applications degrees from foundational programming through postgraduate
+          web and machine learning development.
         </p>
       </div>
 
@@ -27,7 +27,7 @@ const Education = () => {
                 style={{
                   fontSize: '0.78rem',
                   fontWeight: 600,
-                  color: edu.status === 'In Progress' ? 'var(--accent-green)' : 'var(--text-tertiary)',
+                  color: edu.status === 'Graduated' ? 'var(--accent-green)' : 'var(--text-tertiary)',
                 }}
               >
                 {edu.status}

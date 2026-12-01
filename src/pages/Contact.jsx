@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Mail,
   MapPin,
+  Phone,
   Send,
   Copy,
   CheckCircle2,
@@ -14,8 +15,9 @@ import { PROFILE } from '../data/portfolioData';
 
 const Contact = () => {
   const [status, setStatus] = useState('idle'); // idle, sending, success, error
-  const [message, setMessage] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [copied, setCopied] = useState(false);
+  const [lastPayload, setLastPayload] = useState(null);
 
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText(PROFILE.email);
@@ -23,43 +25,80 @@ const Contact = () => {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const buildMailtoHref = (payload) => {
+    if (!payload) return PROFILE.socials.email;
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${payload.name}`);
+    const body = encodeURIComponent(
+      `Name: ${payload.name}\nEmail: ${payload.email}\nPhone: ${payload.phone || 'N/A'}\n\nMessage:\n${payload.message}`
+    );
+    return `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus('sending');
+    if (status === 'sending') return;
 
     const form = e.target;
-    const formData = new FormData(form);
-    formData.append('_subject', 'New Submission from Portfolio!');
-    formData.append('_captcha', 'false');
+    const fd = new FormData(form);
+    const payload = {
+      name: String(fd.get('name') || '').trim(),
+      email: String(fd.get('email') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      message: String(fd.get('message') || '').trim(),
+    };
+
+    setLastPayload(payload);
+    setStatus('sending');
+    setFeedback('');
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     try {
       const response = await fetch(
         'https://formsubmit.co/ajax/praveenveeramani3007@gmail.com',
         {
           method: 'POST',
-          body: formData,
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: payload.name,
+            email: payload.email,
+            phone: payload.phone || 'Not provided',
+            message: payload.message,
+            _subject: `New Portfolio Message from ${payload.name}`,
+            _template: 'table',
+            _captcha: 'false',
+          }),
+          signal: controller.signal,
         }
       );
 
-      const data = await response.json();
+      clearTimeout(timeoutId);
+      const data = await response.json().catch(() => ({}));
 
-      if (data.success === 'true' || response.ok) {
+      if (response.ok && (data.success === 'true' || data.success === true)) {
         setStatus('success');
-        setMessage('Message delivered! Praveen will respond within a few hours.');
+        setFeedback('Message delivered! Praveen will respond within a few hours.');
         form.reset();
       } else {
-        throw new Error('Submission failed');
+        const reason =
+          typeof data.message === 'string' && data.message.trim()
+            ? data.message
+            : 'Email gateway rejected or requires domain activation.';
+        throw new Error(reason);
       }
     } catch (error) {
-      console.error('Error:', error);
+      clearTimeout(timeoutId);
+      const errText =
+        error.name === 'AbortError'
+          ? 'Request timed out (network or FormSubmit blocked).'
+          : error.message || 'Could not reach the email relay.';
       setStatus('error');
-      setMessage('Something went wrong. Please email directly or try again.');
+      setFeedback(`${errText} Use the button below to send directly via your email app.`);
     }
-
-    setTimeout(() => {
-      setStatus('idle');
-      setMessage('');
-    }, 5000);
   };
 
   return (
@@ -67,49 +106,49 @@ const Contact = () => {
       {(status === 'success' || status === 'error') && (
         <div className="apple-toast">
           {status === 'success' ? (
-            <CheckCircle2 size={18} color="var(--accent-green)" />
+            <CheckCircle2 size={17} color="var(--accent-green)" />
           ) : (
-            <AlertCircle size={18} color="var(--accent-red)" />
+            <AlertCircle size={17} color="var(--accent-red)" />
           )}
-          <span>{message}</span>
+          <span>{status === 'success' ? 'Message sent!' : 'Delivery issue — see form notice'}</span>
         </div>
       )}
 
       <div className="section-header">
-        <span className="eyebrow-pill">Direct Inquiry</span>
-        <h1 className="section-title">Let’s Build Together.</h1>
+        <span className="eyebrow-pill">Get In Touch</span>
+        <h1 className="section-title">Contact Me.</h1>
         <p className="section-subtitle">
-          Hiring for Software Engineering / Full Stack roles, or looking to collaborate on a high-craft
-          product? Send a message below.
+          Hiring for Web or Software Developer roles, or looking to collaborate on a project? Send a
+          direct message below.
         </p>
       </div>
 
       <div className="contact-bento">
-        <SpatialCard3D className="contact-panel" maxTilt={4}>
+        <SpatialCard3D className="contact-panel" maxTilt={3}>
           <h2
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: '1.45rem',
+              fontSize: '1.4rem',
               fontWeight: 700,
               marginBottom: '8px',
             }}
           >
             Connect Directly
           </h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', marginBottom: '20px' }}>
-            Fastest response via email or LinkedIn. Available for full-time opportunities and
-            client consulting.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.93rem', marginBottom: '18px' }}>
+            Fastest response via email, phone, or LinkedIn. Open for full-time opportunities and
+            project collaborations.
           </p>
 
           <div className="contact-channel-card">
             <div className="capability-icon-wrap">
-              <Mail size={19} />
+              <Mail size={18} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
                 EMAIL
               </div>
-              <div style={{ fontWeight: 600, fontSize: '0.92rem', wordBreak: 'break-all' }}>
+              <div style={{ fontWeight: 600, fontSize: '0.9rem', wordBreak: 'break-all' }}>
                 {PROFILE.email}
               </div>
             </div>
@@ -124,38 +163,50 @@ const Contact = () => {
             </button>
           </div>
 
+          <a href="tel:+916374416934" className="contact-channel-card">
+            <div className="capability-icon-wrap" style={{ color: 'var(--accent-cyan)' }}>
+              <Phone size={18} />
+            </div>
+            <div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
+                PHONE
+              </div>
+              <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{PROFILE.phone}</div>
+            </div>
+          </a>
+
           <a
             href={PROFILE.socials.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             className="contact-channel-card"
           >
-            <div className="capability-icon-wrap" style={{ color: 'var(--accent-cyan)' }}>
+            <div className="capability-icon-wrap" style={{ color: 'var(--accent-blue)' }}>
               <i className="fab fa-linkedin-in" />
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
                 LINKEDIN
               </div>
-              <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>praveenveeramani902770329</div>
+              <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>praveenveeramani902770329</div>
             </div>
-            <ExternalLink size={16} color="var(--text-tertiary)" />
+            <ExternalLink size={15} color="var(--text-tertiary)" />
           </a>
 
           <div className="contact-channel-card">
             <div className="capability-icon-wrap" style={{ color: 'var(--accent-green)' }}>
-              <MapPin size={19} />
+              <MapPin size={18} />
             </div>
             <div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
                 LOCATION
               </div>
-              <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{PROFILE.location}</div>
+              <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{PROFILE.location}</div>
             </div>
           </div>
         </SpatialCard3D>
 
-        <SpatialCard3D className="contact-panel" maxTilt={3}>
+        <SpatialCard3D className="contact-panel" maxTilt={2}>
           <form id="contactForm" onSubmit={handleSubmit}>
             <div className="apple-input-group">
               <label htmlFor="name" className="apple-input-label">
@@ -167,7 +218,7 @@ const Contact = () => {
                 name="name"
                 className="apple-input"
                 required
-                placeholder="John Appleseed"
+                placeholder="Enter your full name"
               />
             </div>
 
@@ -181,7 +232,7 @@ const Contact = () => {
                 name="email"
                 className="apple-input"
                 required
-                placeholder="name@company.com"
+                placeholder="you@example.com"
               />
             </div>
 
@@ -207,9 +258,31 @@ const Contact = () => {
                 name="message"
                 className="apple-input"
                 required
-                placeholder="Tell me about the role, architecture challenge, or project scope..."
+                placeholder="Share role details, project requirements, or a quick hello..."
               />
             </div>
+
+            {feedback && (
+              <div className={`inline-alert ${status === 'success' ? 'success' : 'error'}`}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600 }}>
+                  {status === 'success' ? (
+                    <CheckCircle2 size={17} color="var(--accent-green)" />
+                  ) : (
+                    <AlertCircle size={17} color="var(--accent-red)" />
+                  )}
+                  <span>{feedback}</span>
+                </div>
+                {status === 'error' && (
+                  <a
+                    href={buildMailtoHref(lastPayload)}
+                    className="project-link-btn primary"
+                    style={{ width: 'fit-content' }}
+                  >
+                    <Mail size={14} /> Open in Email App
+                  </a>
+                )}
+              </div>
+            )}
 
             <button
               type="submit"
@@ -220,7 +293,7 @@ const Contact = () => {
               {status === 'sending' ? (
                 <>
                   <Loader2 size={17} style={{ animation: 'spin 1s linear infinite' }} />
-                  <span>Dispatching...</span>
+                  <span>Sending...</span>
                 </>
               ) : (
                 <>

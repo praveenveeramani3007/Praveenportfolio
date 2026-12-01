@@ -15,7 +15,6 @@ import {
   X,
   ArrowUpRight,
   CheckCircle2,
-  Sparkles,
 } from 'lucide-react';
 import SpatialCanvas from './SpatialCanvas';
 import CommandPalette from './CommandPalette';
@@ -33,9 +32,8 @@ const NAV_ITEMS = [
 
 const Layout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
-  const [backendStatus, setBackendStatus] = useState('Checking API...');
+  const [backendStatus, setBackendStatus] = useState('Static Edge Ready');
   const [toast, setToast] = useState('');
   const [theme, setTheme] = useState(() => {
     try {
@@ -46,7 +44,6 @@ const Layout = () => {
   });
 
   const location = useLocation();
-  const isHome = location.pathname === '/';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -66,29 +63,20 @@ const Layout = () => {
     setTimeout(() => setToast(''), 3200);
   }, []);
 
-  // Backend API Health Check (preserved)
   useEffect(() => {
     fetch('http://localhost:5000/api/test')
       .then((res) => {
         if (!res.ok) throw new Error('Network response was not ok');
         return res.json();
       })
-      .then(() => setBackendStatus('API Online'))
-      .catch(() => setBackendStatus('Static Edge Mode'));
+      .then(() => setBackendStatus('API Connected'))
+      .catch(() => setBackendStatus('Static Edge Ready'));
   }, []);
 
-  // Scroll to top on route change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
 
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 28);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Global Cmd+K / Ctrl+K Spotlight shortcut
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -108,18 +96,15 @@ const Layout = () => {
 
   return (
     <>
-      {/* Real-time Three.js Spatial Background */}
-      <SpatialCanvas theme={theme} isHome={isHome} />
+      <SpatialCanvas theme={theme} />
       <div className="spatial-vignette" aria-hidden="true" />
 
       <div className="app-shell">
-        {/* Top Apple Menu Bar Pill */}
-        <header className="apple-topbar-wrap">
-          <nav className={`apple-topbar ${isScrolled ? 'scrolled' : ''}`} aria-label="Primary">
+        {/* Clean Sticky Apple Header (Never overlaps page content) */}
+        <header className="apple-header">
+          <nav className="apple-header-inner" aria-label="Primary">
             <Link to="/" className="apple-brand">
-              <span className="brand-orb">
-                <Sparkles size={15} />
-              </span>
+              <span className="brand-mark">P</span>
               <span>{PROFILE.name}</span>
             </Link>
 
@@ -140,10 +125,10 @@ const Layout = () => {
                 type="button"
                 className="spotlight-trigger"
                 onClick={() => setIsSpotlightOpen(true)}
-                aria-label="Open Spotlight Command Palette"
+                aria-label="Open Spotlight Search"
               >
                 <Search size={14} />
-                <span className="spotlight-label">Spotlight</span>
+                <span className="spotlight-label">Search</span>
                 <span className="kbd-chip">⌘K</span>
               </button>
 
@@ -151,15 +136,15 @@ const Layout = () => {
                 type="button"
                 className="icon-pill-btn"
                 onClick={toggleTheme}
-                aria-label="Toggle Apple Theme"
-                title={theme === 'dark' ? 'Switch to Studio Silver' : 'Switch to Titanium Dark'}
+                aria-label="Toggle Theme"
+                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               >
-                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
               </button>
 
               <Link to="/contact" className="apple-cta-pill">
                 <span>Hire Me</span>
-                <ArrowUpRight size={15} />
+                <ArrowUpRight size={14} />
               </Link>
 
               <button
@@ -168,13 +153,12 @@ const Layout = () => {
                 onClick={() => setIsMenuOpen((prev) => !prev)}
                 aria-label="Toggle Menu"
               >
-                {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
+                {isMenuOpen ? <X size={17} /> : <Menu size={17} />}
               </button>
             </div>
           </nav>
         </header>
 
-        {/* Mobile Glass Sheet */}
         {isMenuOpen && (
           <div className="mobile-glass-drawer">
             {NAV_ITEMS.map((item) => {
@@ -197,20 +181,18 @@ const Layout = () => {
           </div>
         )}
 
-        {/* Active Page */}
         <main style={{ flex: 1 }}>
           <Outlet />
         </main>
 
-        {/* Minimal Enterprise Apple Footer */}
         <footer className="apple-footer">
           <div className="apple-footer-inner">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                 © {new Date().getFullYear()} {PROFILE.name}
               </span>
               <span>·</span>
-              <span>Full Stack & AI Systems Portfolio</span>
+              <span>MCA Graduate · Full Stack Web Developer</span>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -218,7 +200,10 @@ const Layout = () => {
                 <span
                   className="live-dot"
                   style={{
-                    background: backendStatus === 'API Online' ? 'var(--accent-green)' : 'var(--accent-cyan)',
+                    background:
+                      backendStatus === 'API Connected'
+                        ? 'var(--accent-green)'
+                        : 'var(--accent-cyan)',
                   }}
                 />
                 <span>{backendStatus}</span>
@@ -246,38 +231,6 @@ const Layout = () => {
           </div>
         </footer>
 
-        {/* Floating macOS Dock */}
-        <div className="macos-dock-wrap">
-          <nav className="macos-dock" aria-label="Quick Dock">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.path);
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`dock-item ${active ? 'active' : ''}`}
-                  aria-label={item.label}
-                >
-                  <span className="dock-tooltip">{item.label}</span>
-                  <Icon size={18} />
-                </Link>
-              );
-            })}
-            <span className="dock-divider" />
-            <button
-              type="button"
-              className="dock-item"
-              onClick={() => setIsSpotlightOpen(true)}
-              aria-label="Spotlight"
-            >
-              <span className="dock-tooltip">Spotlight (⌘K)</span>
-              <Search size={18} />
-            </button>
-          </nav>
-        </div>
-
-        {/* Spotlight Command Palette */}
         <CommandPalette
           isOpen={isSpotlightOpen}
           onClose={() => setIsSpotlightOpen(false)}
@@ -286,10 +239,9 @@ const Layout = () => {
           onNotify={showToast}
         />
 
-        {/* Global Apple Toast */}
         {toast && (
           <div className="apple-toast">
-            <CheckCircle2 size={18} color="var(--accent-green)" />
+            <CheckCircle2 size={17} color="var(--accent-green)" />
             <span>{toast}</span>
           </div>
         )}

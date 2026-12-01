@@ -13,11 +13,11 @@ const Skills = () => {
   return (
     <div className="page-shell">
       <div className="section-header">
-        <span className="eyebrow-pill">Technical Capabilities</span>
-        <h1 className="section-title">Engineering Stack.</h1>
+        <span className="eyebrow-pill">Technical Toolkit</span>
+        <h1 className="section-title">Skills & Stack.</h1>
         <p className="section-subtitle">
-          Production technologies, frameworks, and tools I use to design, build, and deploy modern
-          software systems.
+          Languages, frameworks, databases, and tools I use to build complete web and machine
+          learning applications.
         </p>
       </div>
 
@@ -37,7 +37,7 @@ const Skills = () => {
               className={`segment-btn ${activeCategory === cat.id ? 'active' : ''}`}
               onClick={() => setActiveCategory(cat.id)}
             >
-              {cat.title.split(' & ')[0]}
+              {cat.title.split(',')[0].split(' & ')[0]}
             </button>
           ))}
         </div>
@@ -51,14 +51,14 @@ const Skills = () => {
                 <h2
                   style={{
                     fontFamily: 'var(--font-display)',
-                    fontSize: '1.45rem',
+                    fontSize: '1.38rem',
                     fontWeight: 700,
                     letterSpacing: '-0.02em',
                   }}
                 >
                   {category.title}
                 </h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: '4px' }}>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
                   {category.subtitle}
                 </p>
               </div>
@@ -76,7 +76,7 @@ const Skills = () => {
                     <span
                       style={{
                         fontFamily: 'var(--font-mono)',
-                        fontSize: '0.76rem',
+                        fontSize: '0.75rem',
                         fontWeight: 600,
                         color: 'var(--text-secondary)',
                       }}
@@ -86,7 +86,7 @@ const Skills = () => {
                   </div>
 
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '1.04rem' }}>{skill.name}</div>
+                    <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>{skill.name}</div>
                     <div style={{ fontSize: '0.75rem', color: category.accent, fontWeight: 600, marginTop: '2px' }}>
                       {skill.tag}
                     </div>

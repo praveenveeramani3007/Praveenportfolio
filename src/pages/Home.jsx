@@ -3,28 +3,28 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
+  Briefcase,
+  CheckCircle2,
   Cpu,
+  FileText,
   Layers,
   ShieldCheck,
-  Sparkles,
-  FileText,
-  Terminal,
 } from 'lucide-react';
-import myImg from '../assets/my_img.jpg.jpeg';
+import myImg from '../assets/praveen.png';
 import SpatialCard3D from '../components/SpatialCard3D';
 import ProjectMockup from '../components/ProjectMockup';
 import ProjectModal from '../components/ProjectModal';
-import { PROFILE, METRICS, PROJECTS } from '../data/portfolioData';
+import { PROFILE, METRICS, EXPERIENCE, PROJECTS } from '../data/portfolioData';
 
 const Home = () => {
-  const [typedText, setTypedText] = useState('');
+  const [typedText, setTypedText] = useState(PROFILE.typingPhrases[0]);
   const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
     const phrases = PROFILE.typingPhrases;
     let phraseIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
+    let charIndex = phrases[0].length;
+    let isDeleting = true;
     let timeoutId;
 
     const tick = () => {
@@ -37,20 +37,20 @@ const Home = () => {
         setTypedText(current.substring(0, charIndex));
       }
 
-      let delay = isDeleting ? 42 : 82;
+      let delay = isDeleting ? 38 : 76;
       if (!isDeleting && charIndex === current.length) {
         isDeleting = true;
-        delay = 1900;
+        delay = 2000;
       } else if (isDeleting && charIndex === 0) {
         isDeleting = false;
         phraseIndex = (phraseIndex + 1) % phrases.length;
-        delay = 420;
+        delay = 360;
       }
 
       timeoutId = setTimeout(tick, delay);
     };
 
-    tick();
+    timeoutId = setTimeout(tick, 1800);
     return () => clearTimeout(timeoutId);
   }, []);
 
@@ -58,7 +58,7 @@ const Home = () => {
 
   return (
     <div className="page-shell">
-      {/* Hero Keynote Stage */}
+      {/* Hero Stage */}
       <section className="hero-grid">
         <div>
           <div className="eyebrow-pill">
@@ -81,22 +81,18 @@ const Home = () => {
               <span>Explore Projects</span>
               <ArrowRight size={17} />
             </Link>
-            <Link to="/resume" className="btn-apple-glass">
-              <FileText size={16} />
-              <span>View Resume</span>
-            </Link>
             <Link to="/contact" className="btn-apple-glass">
               <span>Contact Me</span>
               <ArrowUpRight size={16} />
             </Link>
           </div>
 
-          <div className="hero-social-strip">
+          <div className="hero-social-row">
             <a
               href={PROFILE.socials.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="social-chip"
+              className="hero-social-link"
             >
               <i className="fab fa-github" />
               <span>GitHub</span>
@@ -105,69 +101,56 @@ const Home = () => {
               href={PROFILE.socials.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="social-chip"
+              className="hero-social-link"
             >
               <i className="fab fa-linkedin-in" />
               <span>LinkedIn</span>
             </a>
-            <a
-              href={PROFILE.socials.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-chip"
-            >
-              <i className="fab fa-instagram" />
-              <span>Instagram</span>
-            </a>
-            <a href={PROFILE.socials.email} className="social-chip">
+            <Link to="/resume" className="hero-social-link">
+              <FileText size={14} />
+              <span>Resume</span>
+            </Link>
+            <a href={PROFILE.socials.email} className="hero-social-link">
               <i className="fas fa-envelope" />
               <span>Email</span>
             </a>
           </div>
         </div>
 
-        {/* Interactive 3D Spatial Portrait Hardware Frame */}
-        <div className="spatial-portrait-stage">
-          <SpatialCard3D className="portrait-hardware-frame" maxTilt={11}>
-            <div className="floating-z-chip top-left">
-              <Sparkles size={14} color="var(--accent-cyan)" />
-              <span>MCA · 8.43 CGPA</span>
-            </div>
-
-            <div className="floating-z-chip mid-right">
-              <Terminal size={14} color="var(--accent-blue)" />
-              <span>Full Stack + AI/ML</span>
-            </div>
-
-            <div className="portrait-screen">
+        {/* Clean Unobstructed Portrait Card */}
+        <div className="portrait-stage">
+          <SpatialCard3D className="portrait-card-clean" maxTilt={8}>
+            <div className="portrait-image-box">
               <img
                 src={myImg}
                 alt={PROFILE.name}
-                className="portrait-photo"
+                className="portrait-photo-clean"
                 onError={(e) => {
                   e.target.style.display = 'none';
                 }}
               />
-              <div className="portrait-overlay-gradient" />
-
-              <div className="portrait-hud-bottom">
-                <div className="hud-row">
-                  <div>
-                    <div className="hud-name">{PROFILE.name}</div>
-                    <div className="hud-role">Sathyabama University · Chennai</div>
-                  </div>
-                  <span className="hud-badge">READY</span>
+            </div>
+            <div className="portrait-caption-bar">
+              <div>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.98rem' }}>
+                  {PROFILE.name}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  MCA Graduate · Sathyabama University
                 </div>
               </div>
+              <span className="apple-tag" style={{ color: 'var(--accent-green)', borderColor: 'rgba(48, 209, 88, 0.3)' }}>
+                8.43 CGPA
+              </span>
             </div>
           </SpatialCard3D>
         </div>
       </section>
 
-      {/* Apple / MNC Engineering Metrics Strip */}
-      <section aria-label="Engineering Impact Metrics" className="bento-metrics-grid">
+      {/* Credentials Strip */}
+      <section aria-label="Academic and Experience Highlights" className="bento-metrics-grid">
         {METRICS.map((m) => (
-          <SpatialCard3D key={m.label} className="bento-metric-card" maxTilt={6}>
+          <SpatialCard3D key={m.label} className="bento-metric-card" maxTilt={5}>
             <div className="metric-value-row">
               <span className="metric-value">{m.value}</span>
               <span className="metric-unit">{m.unit}</span>
@@ -178,48 +161,98 @@ const Home = () => {
         ))}
       </section>
 
-      {/* Core Engineering Pillars */}
-      <section style={{ marginBottom: '72px' }}>
-        <div className="section-header" style={{ marginBottom: '36px' }}>
-          <span className="eyebrow-pill">Architecture & Craft</span>
-          <h2 className="section-title">Built with Enterprise Precision.</h2>
+      {/* Experience Highlight */}
+      <section aria-label="Work Experience">
+        {EXPERIENCE.map((exp) => (
+          <SpatialCard3D key={exp.company} className="experience-card" maxTilt={3}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
+                flexWrap: 'wrap',
+                gap: '12px',
+                marginBottom: '16px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div className="capability-icon-wrap">
+                  <Briefcase size={20} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent-blue)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                    {exp.type}
+                  </div>
+                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', fontWeight: 700 }}>
+                    {exp.role} · {exp.company}
+                  </h2>
+                </div>
+              </div>
+              <span className="apple-tag">{exp.period}</span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', marginBottom: '16px' }}>
+              {exp.highlights.map((item) => (
+                <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.94rem', color: 'var(--text-secondary)' }}>
+                  <CheckCircle2 size={16} color="var(--accent-green)" style={{ marginTop: '3px', flexShrink: 0 }} />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="tag-cluster">
+              {exp.tags.map((tag) => (
+                <span className="apple-tag" key={tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </SpatialCard3D>
+        ))}
+      </section>
+
+      {/* Core Capabilities */}
+      <section style={{ marginBottom: '68px' }}>
+        <div className="section-header" style={{ marginBottom: '32px' }}>
+          <span className="eyebrow-pill">Core Focus</span>
+          <h2 className="section-title">Clean Code. Real Impact.</h2>
           <p className="section-subtitle">
-            Combining human-centric spatial UI polish with deterministic backend reliability and
-            applied machine learning.
+            Combining thoughtful user interfaces with dependable backend APIs, relational databases,
+            and applied machine learning.
           </p>
         </div>
 
         <div className="bento-capabilities">
-          <SpatialCard3D className="capability-card" maxTilt={6}>
+          <SpatialCard3D className="capability-card" maxTilt={5}>
             <div className="capability-icon-wrap">
-              <Layers size={22} />
+              <Layers size={20} />
             </div>
-            <h3 className="capability-title">Full-Stack Web Platforms</h3>
+            <h3 className="capability-title">Full-Stack Web Apps</h3>
             <p className="capability-copy">
-              End-to-end systems crafted with React, Angular, Node.js, and relational MySQL
-              schemas — built for speed, clean state, and production resilience.
+              Responsive web interfaces in React, HTML5, CSS3, and JavaScript integrated with
+              Java (Spring Boot), Node.js, REST APIs, and MySQL.
             </p>
           </SpatialCard3D>
 
-          <SpatialCard3D className="capability-card" maxTilt={6}>
+          <SpatialCard3D className="capability-card" maxTilt={5}>
             <div className="capability-icon-wrap" style={{ color: 'var(--accent-cyan)' }}>
-              <Cpu size={22} />
+              <Cpu size={20} />
             </div>
-            <h3 className="capability-title">Applied AI & ML Pipelines</h3>
+            <h3 className="capability-title">Applied AI & ML</h3>
             <p className="capability-copy">
-              Multi-modal deepfake detection and Scikit-learn predictive analytics exposed through
-              low-latency Python & Flask inference services.
+              Multimodal deepfake verification and stock forecasting models built with Python,
+              Deep Learning, Scikit-learn, and Flask APIs.
             </p>
           </SpatialCard3D>
 
-          <SpatialCard3D className="capability-card" maxTilt={6}>
+          <SpatialCard3D className="capability-card" maxTilt={5}>
             <div className="capability-icon-wrap" style={{ color: 'var(--accent-green)' }}>
-              <ShieldCheck size={22} />
+              <ShieldCheck size={20} />
             </div>
-            <h3 className="capability-title">Security & Cloud Integrity</h3>
+            <h3 className="capability-title">Quality & Deployment</h3>
             <p className="capability-copy">
-              Encrypted cloud vaults, access-controlled relational storage, and deterministic
-              verification workflows engineered with security first.
+              Hands-on industry internship experience debugging, testing, and shipping reliable
+              cross-browser web applications.
             </p>
           </SpatialCard3D>
         </div>
@@ -234,7 +267,7 @@ const Home = () => {
             alignItems: 'flex-end',
             flexWrap: 'wrap',
             gap: '16px',
-            marginBottom: '28px',
+            marginBottom: '26px',
           }}
         >
           <div>
@@ -242,13 +275,13 @@ const Home = () => {
             <h2
               style={{
                 fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(1.8rem, 3.4vw, 2.5rem)',
+                fontSize: 'clamp(1.75rem, 3.2vw, 2.35rem)',
                 fontWeight: 700,
                 letterSpacing: '-0.03em',
                 marginTop: '10px',
               }}
             >
-              Featured Case Studies
+              Featured Projects
             </h2>
           </div>
           <Link to="/projects" className="btn-apple-glass">
@@ -259,7 +292,7 @@ const Home = () => {
 
         <div className="projects-bento-grid">
           {featuredProjects.map((project) => (
-            <SpatialCard3D key={project.id} className="project-showcase-card" maxTilt={5}>
+            <SpatialCard3D key={project.id} className="project-showcase-card" maxTilt={4}>
               <ProjectMockup project={project} />
 
               <div className="project-meta-row">
@@ -284,7 +317,7 @@ const Home = () => {
                   className="project-link-btn primary"
                   onClick={() => setSelectedProject(project)}
                 >
-                  Inspect Architecture <ArrowUpRight size={15} />
+                  View Details <ArrowUpRight size={15} />
                 </button>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <a

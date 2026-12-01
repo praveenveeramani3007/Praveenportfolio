@@ -11,8 +11,7 @@ const Resume = () => {
         <span className="eyebrow-pill">Curriculum Vitae</span>
         <h1 className="section-title">Resume & Credentials.</h1>
         <p className="section-subtitle">
-          Preview my full engineering resume directly in the browser or download a copy for your
-          hiring team.
+          Preview my full resume directly in the browser or download a copy for your hiring team.
         </p>
       </div>
 
