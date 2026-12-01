@@ -52,26 +52,23 @@ const Contact = () => {
     setFeedback('');
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const timeoutId = setTimeout(() => controller.abort(), 35000);
 
     try {
+      const submitBody = new FormData();
+      submitBody.append('name', payload.name);
+      submitBody.append('email', payload.email);
+      submitBody.append('phone', payload.phone || 'Not provided');
+      submitBody.append('message', payload.message);
+      submitBody.append('_subject', `New Portfolio Message from ${payload.name}`);
+      submitBody.append('_template', 'table');
+      submitBody.append('_captcha', 'false');
+
       const response = await fetch(
         'https://formsubmit.co/ajax/praveenveeramani3007@gmail.com',
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: payload.name,
-            email: payload.email,
-            phone: payload.phone || 'Not provided',
-            message: payload.message,
-            _subject: `New Portfolio Message from ${payload.name}`,
-            _template: 'table',
-            _captcha: 'false',
-          }),
+          body: submitBody,
           signal: controller.signal,
         }
       );
@@ -94,7 +91,7 @@ const Contact = () => {
       clearTimeout(timeoutId);
       const errText =
         error.name === 'AbortError'
-          ? 'Request timed out (network or FormSubmit blocked).'
+          ? 'Request timed out after 35s (FormSubmit server did not respond in time).'
           : error.message || 'Could not reach the email relay.';
       setStatus('error');
       setFeedback(`${errText} Use the button below to send directly via your email app.`);
